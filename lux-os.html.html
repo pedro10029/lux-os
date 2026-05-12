@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUX OS v10.0 — Pro Edition | Assistente Pessoal Inteligente</title>
+    <style>
+        :root {
+            --bg: #000010;
+            --panel: rgba(0, 10, 30, 0.88);
+            --card: rgba(0, 16, 40, 0.78);
+            --blue: #00c8ff;
+            --cyan: #00ffcc;
+            --gold: #ffaa00;
+            --red: #ff0044;
+            --green: #00ff66;
+            --purple: #aa00ff;
+            --white: #e8f0ff;
+            --border: rgba(0, 200, 255, 0.14);
+            --border-active: rgba(0, 200, 255, 0.5);
+            --glow: 0 0 30px rgba(0, 200, 255, 0.35);
+            --radius: 12px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--white);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* BOOT SCREEN */
+        #boot-screen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at center, #000818 0%, #000004 100%);
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s, visibility 0.8s;
+        }
+        #boot-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .boot-logo {
+            font-size: 76px;
+            font-weight: 900;
+            letter-spacing: 16px;
+            background: linear-gradient(135deg, #00c8ff 0%, #00ffcc 40%, #ffaa00 70%, #aa00ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 60px rgba(0, 200, 255, 0.8));
+            animation: bootPulse 1.5s ease-in-out infinite;
+        }
+        @keyframes bootPulse {
+            0%,
+            100% {
+                filter: drop-shadow(0 0 60px rgba(0, 200, 255, 0.8));
+            }
+            50% {
+                filter: drop-shadow(0 0 120px rgba(0, 200, 255, 1.4));
+            }
+        }
+        .boot-subtitle {
+            font-size: 16px;
+            letter-spacing: 12px;
+            color: var(--blue);
+            margin: 14px 0 55px;
+            text-transform: uppercase;
+        }
+        .boot-loader {
+            width: 400px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        .boot-loader-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00c8ff, #00ffcc, #ffaa00, #aa00ff);
+            border-radius: 6px;
+            width: 0%;
+            box-shadow: 0 0 35px #00c8ff;
+            transition: width 0.1s linear;
+        }
+        .boot-msg {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 1px;
+        }
+
+        /* MAIN OS */
+        #main-os {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            display: none;
+            flex-direction: column;
+        }
+        #main-os.visible {
+            display: flex;
+        }
+
+        /* 3D BACKGROUND */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+        #hologram-canvas {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            pointer-events: none;
+        }
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.035;
+            background-image: linear-gradient(rgba(0, 200, 255, 0.5) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 200, 255, 0.5) 1px, transparent 1px);
+            background-size: 46px 46px;
+        }
+        .scan-line {
+            position: fixed;
+            inset: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00c8ff, transparent);
+            box-shadow: 0 0 70px #00c8ff;
+            z-index: 1;
+            pointer-events: none;
+            animation: scanDown 3s linear infinite;
+            opacity: 0.45;
+        }
+        .scan-line:nth-child(2) {
+            animation-delay: 1.5s;
+            opacity: 0.2;
+            height: 1px;
+        }
+        @keyframes scanDown {
+            0% {
+                top: -2px;
+            }
+            100% {
+                top: 100%;
+            }
+        }
+
+        /* TOP BAR */
+        .topbar {
+            background: rgba(0, 8, 24, 0.78);
+            backdrop-filter: blur(35px);
+            -webkit-backdrop-filter: blur(35px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 56px;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .topbar-logo {
+            font-size: 23px;
+            font-weight: 900;
+            letter-spacing: 5px;
+            background: linear-gradient(135deg, #00c8ff, #00ffcc, #ffaa00, #aa00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .topbar-subtitle {
+            font-size: 10px;
+            letter-spacing: 4px;
+            color: rgba(255, 255, 255, 0.3);
+            text-transform: uppercase;
+        }
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .topbar-ind {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 1px;
+        }
+        .topbar-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: dotPulse 2s infinite;
+        }
+        .topbar-dot.green {
+            background: var(--green);
+            box-shadow: 0 0 12px var(--green);
+        }
+        .topbar-dot.blue {
+            background: var(--blue);
+            box-shadow: 0 0 12px var(--blue);
+        }
+        .topbar-dot.gold {
+            background: var(--gold);
+            box-shadow: 0 0 12px var(--gold);
+        }
+        .topbar-dot.purple {
+            background: var(--purple);
+            box-shadow: 0 0 12px var(--purple);
+        }
+        @keyframes dotPulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+        .topbar-clock {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--blue);
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 200, 255, 0.06);
+            border: 1px solid rgba(0, 200, 255, 0.22);
+            border-radius: 26px;
+            padding: 8px 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+        .user-pill:hover {
+            background: rgba(0, 200, 255, 0.16);
+            border-color: var(--blue);
+            box-shadow: var(--glow);
+        }
+        .user-pill-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #000;
+            font-weight: bold;
+        }
+
+        /* MAIN LAYOUT */
+        .main-area {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* LEFT PANEL */
+        .left-panel {
+            width: 310px;
+            flex-shrink: 0;
+            background: rgba(0, 6, 22, 0.64);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-right: 1px solid var(--border);
+            padding: 10px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .panel-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 13px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        .panel-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--blue), transparent);
+        }
+        .panel-card:hover {
+            border-color: var(--border-active);
+        }
+        .panel-title {
+            font-size: 8px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--blue);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        .btn {
+            width: 100%;
+            padding: 11px 15px;
+            background: rgba(0, 200, 255, 0.03);
+            border: 1px solid var(--border);
+            color: var(--blue);
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            transition: var(--transition);
+            text-align: left;
+            font-family: inherit;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .btn:hover {
+            background: rgba(0, 200, 255, 0.13);
+            border-color: var(--border-active);
+            box-shadow: var(--glow);
+            transform: translateX(3px);
+        }
+        .btn.active {
+            background: var(--blue);
+            color: #000;
+            font-weight: 700;
+            box-shadow: 0 0 40px rgba(0, 200, 255, 0.55);
+        }
+        .btn.gold {
+            color: var(--gold);
+            border-color: rgba(255, 170, 0, 0.28);
+        }
+        .btn.gold:hover {
+            background: rgba(255, 170, 0, 0.13);
+            box-shadow: 0 0 28px rgba(255, 170, 0, 0.35);
+        }
+        .btn.red {
+            color: var(--red);
+            border-color: rgba(255, 0, 68, 0.28);
+        }
+        .btn.red:hover {
+            background: rgba(255, 0, 68, 0.13);
+            box-shadow: 0 0 22px rgba(255, 0, 68, 0.35);
+        }
+        .btn-icon {
+            font-size: 17px;
+            width: 22px;
+            text-align: center;
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin-top: 6px;
+        }
+        .app-item {
+            background: rgba(0, 200, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 4px;
+            cursor: pointer;
+            text-align: center;
+            transition: var(--transition);
+            font-size: 7px;
+            color: rgba(255, 255, 255, 0.6);
+            letter-spacing: 0.5px;
+        }
+        .app-item:hover {
+            background: rgba(0, 200, 255, 0.2);
+            border-color: var(--blue);
+            transform: translateY(-3px);
+            color: #fff;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+        }
+        .app-item .app-icon {
+            font-size: 26px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* CHAT ZONE */
+        .chat-zone {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            min-width: 0;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 32px;
+            z-index: 6;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+        .chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(0, 200, 255, 0.22);
+            border-radius: 4px;
+        }
+        .msg-bubble {
+            max-width: 64%;
+            padding: 15px 20px;
+            border-radius: 18px;
+            font-size: 12.5px;
+            line-height: 1.6;
+            animation: msgIn 0.38s ease-out;
+            word-wrap: break-word;
+        }
+        @keyframes msgIn {
+            from {
+                opacity: 0;
+                transform: translateY(22px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .msg-bubble.user {
+            align-self: flex-end;
+            background: rgba(0, 200, 255, 0.09);
+            border: 1px solid rgba(0, 200, 255, 0.3);
+            border-bottom-right-radius: 6px;
+        }
+        .msg-bubble.jarvis {
+            align-self: flex-start;
+            background: rgba(0, 10, 30, 0.82);
+            border: 1px solid rgba(0, 200, 255, 0.15);
+            border-bottom-left-radius: 6px;
+        }
+        .msg-sender {
+            font-size: 9px;
+            letter-spacing: 2px;
+            color: var(--blue);
+            margin-bottom: 5px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .msg-time {
+            font-size: 8px;
+            color: rgba(255, 255, 255, 0.15);
+            text-align: right;
+            margin-top: 6px;
+        }
+        .typing-indicator {
+            align-self: flex-start;
+            color: var(--blue);
+            font-size: 11px;
+            padding: 7px 16px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            letter-spacing: 1px;
+        }
+        .typing-indicator.visible {
+            opacity: 1;
+        }
+        .typing-indicator::after {
+            content: '▌';
+            animation: typingDots 1.2s infinite;
+        }
+        @keyframes typingDots {
+            0%,
+            100% {
+                content: '▌';
+            }
+            33% {
+                content: '▌▌';
+            }
+            66% {
+                content: '▌▌▌';
+            }
+        }
+
+        /* INPUT BAR */
+        .input-bar {
+            padding: 14px 24px;
+            display: flex;
+            gap: 9px;
+            align-items: center;
+            z-index: 6;
+            background: rgba(0, 5, 22, 0.76);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-top: 1px solid var(--border);
+        }
+        .chat-input {
+            flex: 1;
+            padding: 14px 22px;
+            background: rgba(0, 16, 40, 0.62);
+            border: 1px solid rgba(0, 200, 255, 0.22);
+            color: var(--white);
+            border-radius: 26px;
+            font-size: 13.5px;
+            outline: none;
+            transition: var(--transition);
+            font-family: inherit;
+            letter-spacing: 0.3px;
+        }
+        .chat-input:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 32px rgba(0, 200, 255, 0.24);
+        }
+        .icon-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: rgba(0, 200, 255, 0.05);
+            border: 1px solid rgba(0, 200, 255, 0.24);
+            color: var(--blue);
+            font-size: 17px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .icon-btn:hover {
+            background: var(--blue);
+            color: #000;
+            box-shadow: 0 0 32px rgba(0, 200, 255, 0.48);
+        }
+        .icon-btn.recording {
+            background: var(--red);
+            border-color: var(--red);
+            animation: recPulse 0.7s infinite;
+        }
+        @keyframes recPulse {
+            0%,
+            100% {
+                box-shadow: 0 0 6px rgba(255, 0, 68, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 38px rgba(255, 0, 68, 0.95);
+            }
+        }
+
+        /* RIGHT PANEL */
+        .right-panel {
+            width: 310px;
+            flex-shrink: 0;
+            background: rgba(0, 6, 22, 0.64);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-left: 1px solid var(--border);
+            padding: 10px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+        .data-value {
+            color: var(--blue);
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+        .mini-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 3px;
+            margin: 5px 0 9px;
+            overflow: hidden;
+        }
+        .mini-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.8s ease;
+        }
+        .mini-fill.blue {
+            background: var(--blue);
+            box-shadow: 0 0 12px var(--blue);
+        }
+        .log-box {
+            background: rgba(0, 0, 0, 0.32);
+            border: 1px solid rgba(0, 200, 255, 0.08);
+            border-radius: var(--radius);
+            padding: 11px;
+            font-family: 'Courier New', monospace;
+            font-size: 9.5px;
+            color: rgba(255, 255, 255, 0.45);
+            max-height: 160px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+
+        /* OVERLAYS */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.98);
+            z-index: 300;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            backdrop-filter: blur(8px);
+        }
+        .overlay.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        .overlay-close {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            background: var(--red);
+            color: #fff;
+            border: none;
+            padding: 12px 26px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            z-index: 301;
+        }
+        .camera-container {
+            position: relative;
+            max-width: 86%;
+            max-height: 80%;
+            border: 2px solid var(--blue);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+        .camera-container video {
+            width: 100%;
+        }
+        .camera-container canvas {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+        .auth-modal {
+            background: var(--card);
+            border: 2px solid var(--blue);
+            border-radius: 20px;
+            padding: 42px;
+            max-width: 480px;
+            width: 90%;
+            text-align: center;
+        }
+        .auth-modal h2 {
+            color: var(--blue);
+            margin-bottom: 26px;
+            letter-spacing: 6px;
+        }
+        .auth-input {
+            width: 100%;
+            padding: 14px 20px;
+            margin: 9px 0;
+            background: rgba(0, 16, 40, 0.72);
+            border: 1px solid var(--border);
+            color: var(--white);
+            border-radius: 11px;
+            font-size: 13.5px;
+            outline: none;
+            font-family: inherit;
+        }
+        .auth-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 18px;
+            background: var(--blue);
+            color: #000;
+            border: none;
+            border-radius: 11px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            font-family: inherit;
+        }
+        .auth-link {
+            color: var(--blue);
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 16px;
+            display: block;
+        }
+        .notify-toast {
+            position: fixed;
+            top: 70px;
+            right: 24px;
+            background: rgba(0, 10, 28, 0.96);
+            backdrop-filter: blur(38px);
+            border: 1px solid var(--blue);
+            border-radius: 15px;
+            padding: 16px 26px;
+            z-index: 500;
+            animation: toastIn 0.5s;
+            box-shadow: 0 0 45px rgba(0, 200, 255, 0.38);
+            font-size: 12.5px;
+            max-width: 360px;
+        }
+        @keyframes toastIn {
+            from {
+                transform: translateX(480px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="boot-screen">
+        <div class="boot-logo">LUX OS</div>
+        <div class="boot-subtitle">Pro Edition v10.0</div>
+        <div class="boot-loader"><div class="boot-loader-fill" id="boot-fill"></div></div>
+        <div class="boot-msg" id="boot-msg">Iniciando kernel LUX...</div>
+    </div>
+
+    <div id="main-os">
+        <canvas id="bg-canvas"></canvas>
+        <canvas id="hologram-canvas"></canvas>
+        <div class="bg-grid"></div>
+        <div class="scan-line"></div><div class="scan-line"></div>
+
+        <header class="topbar">
+            <div class="topbar-left"><div class="topbar-logo">⚡ LUX</div><div class="topbar-subtitle">OS v10.0 Pro</div></div>
+            <div class="topbar-right">
+                <div class="topbar-ind"><span class="topbar-dot green"></span>SYS</div>
+                <div class="topbar-ind"><span class="topbar-dot blue"></span>IA</div>
+                <div class="topbar-ind"><span class="topbar-dot gold"></span>PRO</div>
+                <div class="user-pill" onclick="abrirAuth()"><div class="user-pill-avatar" id="user-avatar">👤</div><span id="user-name-top">Visitante</span></div>
+                <div class="topbar-clock" id="top-clock"></div>
+            </div>
+        </header>
+
+        <div class="main-area">
+            <aside class="left-panel">
+                <div class="panel-card"><div class="panel-title">👤 PERFIL</div><div style="text-align:center;padding:10px"><div style="font-weight:700;color:var(--blue);font-size:15px" id="profile-name">Visitante</div></div><button class="btn" onclick="abrirAuth()"><span class="btn-icon">🔐</span>Autenticar</button></div>
+                <div class="panel-card"><div class="panel-title">🚀 APPS</div><div class="app-grid" id="app-grid"></div></div>
+                <div class="panel-card"><div class="panel-title">📋 COMANDOS</div>
+                    <button class="btn" onclick="enviarComando('adicionar tarefa')"><span class="btn-icon">✅</span>Nova Tarefa</button>
+                    <button class="btn" onclick="enviarComando('ver tarefas')"><span class="btn-icon">📋</span>Ver Tarefas</button>
+                    <button class="btn" onclick="enviarComando('adicionar evento')"><span class="btn-icon">📅</span>Novo Evento</button>
+                    <button class="btn" onclick="enviarComando('ver agenda')"><span class="btn-icon">🗓️</span>Agenda</button>
+                    <button class="btn" onclick="enviarComando('iniciar foco')"><span class="btn-icon">🎯</span>Modo Foco</button>
+                    <button class="btn" onclick="enviarComando('adicionar treino')"><span class="btn-icon">💪</span>Novo Treino</button>
+                    <button class="btn" onclick="enviarComando('gerar relatório')"><span class="btn-icon">📊</span>Relatório</button>
+                    <button class="btn" onclick="enviarComando('enviar feedback')"><span class="btn-icon">💬</span>Feedback</button>
+                </div>
+                <button class="btn active" onclick="enviarComando('ativar')"><span class="btn-icon">🧠</span>Ativar LUX</button>
+                <button class="btn" onclick="toggleMic()"><span class="btn-icon">🎤</span>Voz</button>
+                <button class="btn" onclick="abrirCamera()"><span class="btn-icon">📷</span>Câmera</button>
+                <button class="btn" onclick="verClima()"><span class="btn-icon">🌤️</span>Clima</button>
+                <button class="btn" onclick="verDolar()"><span class="btn-icon">💵</span>Dólar</button>
+            </aside>
+
+            <main class="chat-zone">
+                <div class="chat-messages" id="chat-msgs"></div>
+                <div class="typing-indicator visible" id="typing">LUX aguardando...</div>
+                <div class="input-bar">
+                    <input class="chat-input" id="chat-input" placeholder="Diga um comando ou converse com LUX..." onkeypress="if(event.key==='Enter') enviar()">
+                    <button class="icon-btn" id="mic-btn" onclick="toggleMic()">🎤</button>
+                    <button class="icon-btn" onclick="enviar()">▶</button>
+                </div>
+            </main>
+
+            <aside class="right-panel">
+                <div class="panel-card"><div class="panel-title">📊 MÉTRICAS</div>
+                    <div class="data-row"><span>Produtividade</span><span class="data-value" style="color:#0f0;">88%</span></div>
+                    <div class="mini-bar"><div class="mini-fill blue" style="width:88%"></div></div>
+                    <div class="data-row"><span>Tarefas Hoje</span><span class="data-value" id="tasks-today">0/0</span></div>
+                    <div class="data-row"><span>Foco Total</span><span class="data-value" id="focus-total">0min</span></div>
+                    <div class="data-row"><span>Treinos Semana</span><span class="data-value" id="workouts-week">0</span></div>
+                </div>
+                <div class="panel-card"><div class="panel-title">📋 LOG</div><div class="log-box" id="log-box"></div></div>
+            </aside>
+        </div>
+    </div>
+
+    <div class="overlay" id="auth-overlay"><button class="overlay-close" onclick="fecharAuth()">✕</button><div class="auth-modal"><h2 id="auth-title">🔐 ENTRAR</h2><input class="auth-input" id="auth-nome" placeholder="Nome" style="display:none"><input class="auth-input" id="auth-email" placeholder="Email"><input class="auth-input" id="auth-senha" placeholder="Senha" type="password"><button class="auth-btn" onclick="processarAuth()" id="auth-btn">ENTRAR</button><span class="auth-link" onclick="toggleAuth()" id="auth-toggle">Criar conta</span></div></div>
+    <div class="overlay" id="camera-overlay"><button class="overlay-close" onclick="fecharCamera()">✕</button><div class="camera-container"><video id="cam-video" autoplay playsinline></video><canvas id="cam-hud"></canvas></div></div>
+
+    <script>
+        const OS = {
+            dono: 'Visitante',
+            logado: null,
+            usuarios: [],
+            uptime: new Date(),
+            vozAtiva: false,
+            camAtiva: false,
+            stream: null,
+            authMode: 'login',
+            recognition: null,
+            tarefas: [],
+            eventos: [],
+            treinos: [],
+            feedbacks: [],
+            notas: [],
+            metas: [],
+            modoFoco: false,
+            focoInicio: null,
+            focoTotalMinutos: 0,
+            metricas: { tarefasConcluidas: 0, eventosCriados: 0, treinosRegistrados: 0, notasCriadas: 0 }
+        };
+
+        const APPS = [
+            ['calculadora', '🧮', 'https://www.online-calculator.com/'],
+            ['bloco', '📝', '#'],
+            ['navegador', '🌐', 'https://www.google.com'],
+            ['youtube', '▶️', 'https://www.youtube.com'],
+            ['spotify', '🎵', 'https://open.spotify.com'],
+            ['netflix', '🎬', 'https://www.netflix.com'],
+            ['maps', '🗺️', 'https://www.google.com/maps'],
+            ['email', '📧', 'https://mail.google.com'],
+            ['github', '🐙', 'https://github.com'],
+            ['whatsapp', '💬', 'https://web.whatsapp.com'],
+            ['notion', '📋', 'https://www.notion.so'],
+            ['trello', '📌', 'https://trello.com'],
+            ['slack', '💼', 'https://slack.com'],
+            ['figma', '🎨', 'https://www.figma.com'],
+            ['canva', '✏️', 'https://www.canva.com'],
+            ['drive', '☁️', 'https://drive.google.com'],
+            ['docs', '📄', 'https://docs.google.com'],
+            ['calendar', '📅', 'https://calendar.google.com'],
+            ['meet', '📹', 'https://meet.google.com'],
+            ['linkedin', '🔗', 'https://www.linkedin.com'],
+        ];
+
+        function initAppGrid() {
+            const g = document.getElementById('app-grid');
+            APPS.forEach(([n, i]) => {
+                const d = document.createElement('div');
+                d.className = 'app-item';
+                d.innerHTML = `<span class="app-icon">${i}</span>${n}`;
+                d.onclick = () => abrirApp(n);
+                g.appendChild(d);
+            });
+        }
+
+        function abrirApp(nome) {
+            const a = APPS.find(x => x[0] === nome.toLowerCase());
+            if (!a) return addMsg('LUX', '❌ App não encontrado.');
+            if (a[0] === 'bloco') {
+                const w = window.open('', '_blank', 'width=680,height=480');
+                if (w) w.document.write(
+                    `<html><head><title>Bloco</title><style>body{background:#1a1a2e;color:#e0e0e0;font-family:Segoe UI;padding:25px}textarea{width:100%;height:88vh;background:#16213e;color:#0ff;border:2px solid #00c8ff;border-radius:12px;font-size:15px;padding:18px;outline:none;resize:none;font-family:Consolas,monospace}</style></head><body><h2 style="color:#00c8ff">📝 Bloco de Notas</h2><textarea placeholder="Digite aqui..."></textarea></body></html>`
+                    );
+            } else window.open(a[2], '_blank');
+            addMsg('LUX', `${a[1]} <b>${a[0]}</b> aberto.`);
+            falar(`${a[0]} iniciado.`);
+            addLog(`🚀 ${a[0]}`);
+        }
+
+        function carregar() {
+            try {
+                const u = localStorage.getItem('lux10_users');
+                if (u) OS.usuarios = JSON.parse(u);
+                const l = localStorage.getItem('lux10_logado');
+                if (l) { OS.logado = JSON.parse(l);
+                    OS.dono = OS.logado.nome;
+                    attUI(); }
+                const t = localStorage.getItem('lux10_tarefas');
+                if (t) OS.tarefas = JSON.parse(t);
+                const e = localStorage.getItem('lux10_eventos');
+                if (e) OS.eventos = JSON.parse(e);
+                const tr = localStorage.getItem('lux10_treinos');
+                if (tr) OS.treinos = JSON.parse(tr);
+                const fb = localStorage.getItem('lux10_feedbacks');
+                if (fb) OS.feedbacks = JSON.parse(fb);
+                const nt = localStorage.getItem('lux10_notas');
+                if (nt) OS.notas = JSON.parse(nt);
+                const mt = localStorage.getItem('lux10_metas');
+                if (mt) OS.metas = JSON.parse(mt);
+                const fc = localStorage.getItem('lux10_foco');
+                if (fc) OS.focoTotalMinutos = parseInt(fc);
+                const me = localStorage.getItem('lux10_metricas');
+                if (me) OS.metricas = JSON.parse(me);
+            } catch (e) {}
+        }
+
+        function salvar() {
+            localStorage.setItem('lux10_users', JSON.stringify(OS.usuarios));
+            if (OS.logado) localStorage.setItem('lux10_logado', JSON.stringify(OS.logado));
+            localStorage.setItem('lux10_tarefas', JSON.stringify(OS.tarefas));
+            localStorage.setItem('lux10_eventos', JSON.stringify(OS.eventos));
+            localStorage.setItem('lux10_treinos', JSON.stringify(OS.treinos));
+            localStorage.setItem('lux10_feedbacks', JSON.stringify(OS.feedbacks));
+            localStorage.setItem('lux10_notas', JSON.stringify(OS.notas));
+            localStorage.setItem('lux10_metas', JSON.stringify(OS.metas));
+            localStorage.setItem('lux10_foco', OS.focoTotalMinutos.toString());
+            localStorage.setItem('lux10_metricas', JSON.stringify(OS.metricas));
+        }
+
+        function attUI() {
+            if (OS.logado) {
+                document.getElementById('user-avatar').textContent = OS.logado.avatar;
+                document.getElementById('user-name-top').textContent = OS.logado.nome;
+                document.getElementById('profile-name').textContent = OS.logado.nome;
+            } else {
+                document.getElementById('user-avatar').textContent = '👤';
+                document.getElementById('user-name-top').textContent = 'Visitante';
+                document.getElementById('profile-name').textContent = 'Visitante';
+            }
+            atualizarMetricas();
+        }
+
+        function atualizarMetricas() {
+            const hoje = new Date().toDateString();
+            const tarefasHoje = OS.tarefas.filter(t => new Date(t.data).toDateString() === hoje);
+            document.getElementById('tasks-today').textContent = `${tarefasHoje.filter(t=>t.feita).length}/${tarefasHoje.length}`;
+            document.getElementById('focus-total').textContent = `${OS.focoTotalMinutos}min`;
+            const semana = new Date();
+            semana.setDate(semana.getDate() - 7);
+            document.getElementById('workouts-week').textContent = OS.treinos.filter(t => new Date(t.data) > semana).length;
+        }
+
+        function abrirAuth() {
+            OS.authMode = 'login';
+            document.getElementById('auth-title').textContent = '🔐 ENTRAR';
+            document.getElementById('auth-btn').textContent = 'ENTRAR';
+            document.getElementById('auth-toggle').textContent = 'Criar conta';
+            document.getElementById('auth-nome').style.display = 'none';
+            document.getElementById('auth-overlay').classList.add('show');
+        }
+
+        function toggleAuth() {
+            if (OS.authMode === 'login') {
+                OS.authMode = 'cadastro';
+                document.getElementById('auth-title').textContent = '📝 CADASTRAR';
+                document.getElementById('auth-btn').textContent = 'CADASTRAR';
+                document.getElementById('auth-toggle').textContent = 'Já tem conta?';
+                document.getElementById('auth-nome').style.display = 'block';
+            } else {
+                OS.authMode = 'login';
+                document.getElementById('auth-title').textContent = '🔐 ENTRAR';
+                document.getElementById('auth-btn').textContent = 'ENTRAR';
+                document.getElementById('auth-toggle').textContent = 'Criar conta';
+                document.getElementById('auth-nome').style.display = 'none';
+            }
+        }
+
+        function processarAuth() {
+            const n = document.getElementById('auth-nome').value.trim();
+            const e = document.getElementById('auth-email').value.trim();
+            const s = document.getElementById('auth-senha').value.trim();
+            if (OS.authMode === 'cadastro') {
+                if (!n || !e || !s) return notificar('Preencha todos os campos');
+                if (OS.usuarios.find(u => u.email === e)) return notificar('Email já cadastrado');
+                const novo = { id: Date.now(), nome: n, email: e, senha: s, avatar: n.charAt(0).toUpperCase(), plano: 'gratuito' };
+                OS.usuarios.push(novo);
+                OS.logado = novo;
+                OS.dono = n;
+                salvar();
+                attUI();
+                fecharAuth();
+                addMsg('LUX', `✅ Bem-vindo, <b>${n}</b>! Plano <span style="color:#0f0;">Gratuito</span> ativo.`);
+                falar(`Bem-vindo, ${n}!`);
+            } else {
+                if (!e || !s) return notificar('Preencha email e senha');
+                const u = OS.usuarios.find(x => x.email === e && x.senha === s);
+                if (u) {
+                    OS.logado = u;
+                    OS.dono = u.nome;
+                    salvar();
+                    attUI();
+                    fecharAuth();
+                    addMsg('LUX', `👋 Bem-vindo de volta, <b>${u.nome}</b>!`);
+                    falar(`Bem-vindo, ${u.nome}!`);
+                } else notificar('Credenciais inválidas');
+            }
+        }
+
+        function fecharAuth() { document.getElementById('auth-overlay').classList.remove('show'); }
+
+        async function abrirCamera() {
+            document.getElementById('camera-overlay').classList.add('show');
+            try { const s = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } });
+                document.getElementById('cam-video').srcObject = s;
+                OS.stream = s;
+                OS.camAtiva = true;
+                hudLoop(); } catch (e) {}
+        }
+
+        function fecharCamera() { document.getElementById('camera-overlay').classList.remove('show'); if (OS.stream) { OS.stream
+                .getTracks().forEach(t => t.stop());
+            OS.stream = null; }
+            OS.camAtiva = false; }
+
+        function hudLoop() {
+            const cv = document.getElementById('cam-hud'),
+                vd = document.getElementById('cam-video'),
+                ctx = cv.getContext('2d');
+
+            function draw() { if (!OS.camAtiva) return;
+                cv.width = vd.videoWidth || 640;
+                cv.height = vd.videoHeight || 480;
+                ctx.clearRect(0, 0, cv.width, cv.height);
+                const cx = cv.width / 2,
+                    cy = cv.height / 2;
+                ctx.strokeStyle = '#0cf';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(cx - 60, cy);
+                ctx.lineTo(cx + 60, cy);
+                ctx.moveTo(cx, cy - 60);
+                ctx.lineTo(cx, cy + 60);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(cx, cy, 80, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.fillStyle = '#0cf';
+                ctx.font = '13px monospace';
+                ctx.fillText('LUX VISION v10.0', 16, 32); if (OS.logado) ctx.fillText('USER: ' + OS.logado.nome
+                    .toUpperCase(), 16, 54);
+                requestAnimationFrame(draw); }
+            draw();
+        }
+
+        function processar(texto) {
+            const t = texto.toLowerCase().trim();
+            mostrarTyping(true);
+            let r = '';
+
+            if (/adicionar tarefa|nova tarefa|criar tarefa/.test(t)) { const tx = prompt('📋 Tarefa:'); if (tx) { OS.tarefas
+                        .push({ texto: tx, data: new Date().toISOString(), feita: false, categoria: 'geral',
+                            prioridade: 'media' });
+                    OS.metricas.tarefasConcluidas++;
+                    salvar();
+                    atualizarMetricas();
+                    r = `✅ Tarefa: "${tx}"`; } else r = '❌ Cancelado.'; return finalizar(r); }
+            if (/ver tarefas|minhas tarefas/.test(t)) { if (!OS.tarefas.length) r = '📋 Nenhuma tarefa.'; else { r =
+                        '📋 <b>TAREFAS:</b>';
+                    OS.tarefas.forEach((ta, i) => { r += `\n${ta.feita?'✅':'⬜'} ${i+1}. ${ta.texto}`; }); } return finalizar(
+                    r); }
+            if (/concluir tarefa (\d+)/.test(t)) { const idx = parseInt(t.match(/concluir tarefa (\d+)/)[1]) - 1; if (OS
+                    .tarefas[idx]) { OS.tarefas[idx].feita = true;
+                    salvar();
+                    atualizarMetricas();
+                    r = `✅ Tarefa ${idx+1} concluída!`; } else r = '❌ Não encontrada.'; return finalizar(r); }
+
+            if (/adicionar evento|novo evento|criar evento/.test(t)) { const ev = prompt('📅 Evento:'); if (ev) { OS.eventos
+                        .push({ texto: ev, data: new Date().toISOString() });
+                    OS.metricas.eventosCriados++;
+                    salvar();
+                    r = `📅 Evento: "${ev}"`; } else r = '❌ Cancelado.'; return finalizar(r); }
+            if (/ver agenda|meus eventos/.test(t)) { if (!OS.eventos.length) r = '🗓️ Nenhum evento.'; else { r =
+                        '🗓️ <b>AGENDA:</b>';
+                    OS.eventos.forEach((ev, i) => { r += `\n• ${i+1}. ${ev.texto}`; }); } return finalizar(r); }
+
+            if (/iniciar foco|modo foco|pomodoro/.test(t)) { OS.modoFoco = true;
+                OS.focoInicio = new Date();
+                r = '🎯 <b>FOCO 25min!</b> Sem distrações!';
+                setTimeout(() => { if (OS.modoFoco) { OS.modoFoco = false;
+                        OS.focoTotalMinutos += 25;
+                        salvar();
+                        atualizarMetricas();
+                        addMsg('LUX', '⏰ Foco concluído! Pausa de 5min. 💆');
+                        falar('Foco concluído!'); } }, 25 * 60 * 1000); return finalizar(r); }
+            if (/parar foco|cancelar foco/.test(t)) { if (OS.modoFoco) { const d = Math.floor((new Date() - OS.focoInicio) /
+                        60000);
+                    OS.focoTotalMinutos += d;
+                    salvar();
+                    atualizarMetricas(); }
+                OS.modoFoco = false;
+                r = '⏹️ Foco desativado.'; return finalizar(r); }
+
+            if (/adicionar treino|novo treino|criar treino/.test(t)) { const tr = prompt('💪 Treino:'); if (tr) { OS.treinos
+                        .push({ texto: tr, data: new Date().toISOString() });
+                    OS.metricas.treinosRegistrados++;
+                    salvar();
+                    atualizarMetricas();
+                    r = `💪 Treino: "${tr}"`; } else r = '❌ Cancelado.'; return finalizar(r); }
+            if (/treino hoje|meus treinos/.test(t)) { if (!OS.treinos.length) r = '💪 Nenhum treino.'; else { r =
+                        '💪 <b>TREINOS:</b>';
+                    OS.treinos.forEach((tr, i) => { r += `\n• ${i+1}. ${tr.texto}`; }); } return finalizar(r); }
+
+            if (/adicionar nota|nova nota|criar nota/.test(t)) { const nt = prompt('📝 Nota:'); if (nt) { OS.notas.push({ texto: nt,
+                        data: new Date().toISOString() });
+                    OS.metricas.notasCriadas++;
+                    salvar();
+                    r = `📝 Nota salva!`; } else r = '❌ Cancelado.'; return finalizar(r); }
+            if (/ver notas|minhas notas/.test(t)) { if (!OS.notas.length) r = '📝 Nenhuma nota.'; else { r =
+                        '📝 <b>NOTAS:</b>';
+                    OS.notas.forEach((nt, i) => { r += `\n• ${i+1}. ${nt.texto.substring(0,80)}`; }); } return finalizar(r); }
+
+            if (/gerar relatório|relatório|exportar/.test(t)) { r = gerarRelatorio(); return finalizar(r); }
+            if (/enviar feedback|feedback|sugestão/.test(t)) { const fb = prompt('💬 Feedback:'); if (fb) { OS.feedbacks.push({ texto: fb,
+                        data: new Date().toISOString() });
+                    salvar();
+                    r = '💬 Obrigado! 🚀'; } else r = '❌ Cancelado.'; return finalizar(r); }
+
+            const abrir = t.match(/^abrir\s(.+)/);
+            if (abrir) { abrirApp(abrir[1]);
+                mostrarTyping(false); return; }
+            if (APPS.some(a => a[0] === t)) { abrirApp(t);
+                mostrarTyping(false); return; }
+            if (/(login|entrar)/i.test(t)) { abrirAuth();
+                mostrarTyping(false); return; }
+            if (/(câmera|visão)/i.test(t)) { abrirCamera();
+                r = '📷 Câmera.'; } else if (/clima/i.test(t)) { verClima(); return; } else if (/dólar/i.test(t)) { verDolar(); return; }
+            else if (/piada/i.test(t)) r = piada();
+            else if (/ativar/i.test(t)) r = '✅ LUX OS v10.0 Pro ativo!';
+            else if (/^(oi|olá)/i.test(t)) r = `Olá, ${OS.dono}!`;
+            else r = escolher(['Entendido!', 'Processando...']);
+
+            finalizar(r);
+        }
+
+        function gerarRelatorio() { return `📊 <b>RELATÓRIO LUX OS v10.0</b>\n📅 ${new Date().toLocaleDateString('pt-BR')}\n━━━━━━━━━━\n✅ Tarefas: ${OS.tarefas.filter(t=>t.feita).length}/${OS.tarefas.length}\n📅 Eventos: ${OS.eventos.length}\n💪 Treinos: ${OS.treinos.length}\n📝 Notas: ${OS.notas.length}\n🎯 Foco: ${OS.focoTotalMinutos}min\n💬 Feedbacks: ${OS.feedbacks.length}`; }
+
+        function finalizar(r) { setTimeout(() => { addMsg('LUX', r);
+                mostrarTyping(false);
+                falar(r.replace(/<[^>]*>/g, '')); }, 500); }
+
+        function mostrarTyping(v) { document.getElementById('typing').classList.toggle('visible', v); }
+
+        function addMsg(rem, txt) {
+            const ct = document.getElementById('chat-msgs');
+            const d = document.createElement('div');
+            d.className = `msg-bubble ${rem==='Você'?'user':'jarvis'}`;
+            d.innerHTML =
+                `<div class="msg-sender">${rem}</div><div>${txt.replace(/\n/g,'<br>')}</div><div class="msg-time">${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div>`;
+            ct.appendChild(d);
+            ct.scrollTop = ct.scrollHeight;
+        }
+
+        function enviar() { const i = document.getElementById('chat-input');
+            const t = i.value.trim(); if (!t) return;
+            addMsg('Você', t);
+            i.value = '';
+            processar(t); }
+
+        function enviarComando(cmd) { document.getElementById('chat-input').value = cmd;
+            enviar(); }
+
+        function escolher(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+        function toggleMic() { const b = document.getElementById('mic-btn'); if (OS.vozAtiva) { OS.vozAtiva = false;
+                b.classList.remove('recording'); if (OS.recognition) OS.recognition.stop(); return; } const rec = new(
+                window.SpeechRecognition || window.webkitSpeechRecognition)();
+            rec.lang = 'pt-BR';
+            rec.start();
+            OS.vozAtiva = true;
+            OS.recognition = rec;
+            b.classList.add('recording');
+            rec.onresult = e => { document.getElementById('chat-input').value = e.results[0][0].transcript;
+                enviar(); };
+            rec.onend = () => { OS.vozAtiva = false;
+                b.classList.remove('recording'); }; }
+
+        function falar(t) { if (!window.speechSynthesis) return;
+            window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.substring(0, 300));
+            u.lang = 'pt-BR';
+            u.rate = 0.9;
+            window.speechSynthesis.speak(u); }
+
+        async function verClima() { try { const r = await fetch('https://wttr.in/Sao+Paulo?format=%C+%t&lang=pt');
+                addMsg('LUX', `🌤️ ${r.ok ? await r.text() : '...'}`); } catch (e) {} }
+        async function verDolar() { try { const r = await fetch('https://economia.awesomeapi.com.br/last/USD-BRL');
+                const d = r.ok ? await r.json() : null; if (d) addMsg('LUX', `💵 R$ ${parseFloat(d.USDBRL.bid).toFixed(2)}`); } catch (
+                e) {} }
+
+        function piada() { return escolher(['Piada tech 🤖', 'LUX OS é top! ⚡']); }
+
+        function notificar(m) { const n = document.createElement('div');
+            n.className = 'notify-toast';
+            n.textContent = m;
+            document.body.appendChild(n);
+            setTimeout(() => n.remove(), 3000); }
+
+        function addLog(m) { const l = document.getElementById('log-box'); if (l) { l.innerHTML +=
+                    `<div>[${new Date().toLocaleTimeString()}] ${m}</div>`;
+                l.scrollTop = l.scrollHeight; } }
+
+        function init3DBackground() {
+            const canvas = document.getElementById('bg-canvas'),
+                ctx = canvas.getContext('2d');
+            canvas.width = innerWidth;
+            canvas.height = innerHeight;
+            const pts = Array.from({ length: 220 }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas
+                    .height, z: Math.random() * 380 + 10, s: Math.random() * 2.8 + 0.5, spd: Math.random() * 0.45 + 0.1,
+                    clr: ['#00c8ff', '#00ffcc', '#ffaa00', '#aa00ff'][Math.floor(Math.random() * 4)], oa: Math.random() *
+                    Math.PI * 2, or: Math.random() * 35 + 5, os: (Math.random() - 0.5) * 0.022 }));
+
+            function anim() { ctx.fillStyle = 'rgba(0,0,14,0.06)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                pts.forEach(p => { p.z -= p.spd; if (p.z <= 5) { p.z = 380;
+                        p.x = Math.random() * canvas.width;
+                        p.y = Math.random() * canvas.height; }
+                    p.oa += p.os; const sc = 210 / p.z,
+                        x = (p.x + Math.cos(p.oa) * p.or - canvas.width / 2) * sc + canvas.width / 2,
+                        y = (p.y + Math.sin(p.oa) * p.or - canvas.height / 2) * sc + canvas.height / 2,
+                        al = Math.min(1, 1 - p.z / 380);
+                    ctx.shadowBlur = 16;
+                    ctx.shadowColor = p.clr;
+                    ctx.fillStyle = p.clr === '#ffaa00' ? `rgba(255,170,0,${al})` : p.clr === '#00c8ff' ?
+                        `rgba(0,200,255,${al})` : p.clr === '#aa00ff' ? `rgba(170,0,255,${al})` :
+                        `rgba(0,255,204,${al})`;
+                    ctx.beginPath();
+                    ctx.arc(x, y, p.s * sc, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0; });
+                requestAnimationFrame(anim); }
+            anim();
+        }
+
+        function initHologramCanvas() {
+            const canvas = document.getElementById('hologram-canvas'),
+                ctx = canvas.getContext('2d'),
+                size = Math.min(innerWidth, innerHeight) * 0.44;
+            canvas.width = size;
+            canvas.height = size; const cx = size / 2,
+                cy = size / 2;
+            const rings = [{ r: size * 0.19, spd: 0.009, clr: '#00c8ff', op: 0.32, seg: 64 }, { r: size * 0.29, spd: -0.007,
+                clr: '#00ffcc', op: 0.22, seg: 74 }, { r: size * 0.39, spd: 0.006, clr: '#ffaa00', op: 0.16, seg: 84 }];
+            const nodes = Array.from({ length: 45 }, () => ({ a: Math.random() * Math.PI * 2, r: Math.random() * size * 0.4 +
+                    size * 0.06, spd: (Math.random() - 0.5) * 0.016, s: Math.random() * 3.5 + 1, clr: ['#00c8ff',
+                    '#00ffcc', '#ffaa00'
+                ][Math.floor(Math.random() * 3)], p: Math.random() * Math.PI * 2 }));
+
+            function draw() { ctx.clearRect(0, 0, size, size); const t = Date.now() * 0.001;
+                rings.forEach(r => { ctx.strokeStyle = r.clr.replace(')', `, ${r.op})`).replace('rgb', 'rgba');
+                    ctx.lineWidth = 1.6;
+                    ctx.shadowBlur = 22;
+                    ctx.shadowColor = r.clr;
+                    ctx.beginPath(); for (let i = 0; i <= r.seg; i++) { const a = (i / r.seg) * Math.PI * 2 + t * r.spd,
+                            rr = r.r + Math.sin(a * 3 + t) * 3.5,
+                            x = cx + Math.cos(a) * rr,
+                            y = cy + Math.sin(a) * rr * 0.36;
+                        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+                    ctx.closePath();
+                    ctx.stroke();
+                    ctx.shadowBlur = 0; });
+                nodes.forEach(n => { n.a += n.spd; const x = cx + Math.cos(n.a) * n.r,
+                        y = cy + Math.sin(n.a) * n.r * 0.42,
+                        al = 0.45 + (Math.sin(t * 3 + n.p) * 0.5 + 0.5) * 0.6;
+                    ctx.fillStyle = n.clr.replace(')', `, ${al})`).replace('rgb', 'rgba');
+                    ctx.shadowBlur = 14;
+                    ctx.shadowColor = n.clr;
+                    ctx.beginPath();
+                    ctx.arc(x, y, n.s, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0; });
+                requestAnimationFrame(draw); }
+            draw();
+        }
+
+        function boot() { const fill = document.getElementById('boot-fill'),
+                msg = document.getElementById('boot-msg'),
+                steps = ['Iniciando LUX OS v10.0 Pro...', 'Carregando IA avançada...', 'Sistema pronto!']; let p = 0; const iv =
+                setInterval(() => { p += Math.random() * 22 + 5; if (p > 100) p = 100;
+                    fill.style.width = p + '%';
+                    msg.textContent = steps[Math.min(Math.floor(p / 100 * (steps.length - 1)), steps.length - 1)]; if (
+                        p >= 100) { clearInterval(iv);
+                        setTimeout(() => { document.getElementById('boot-screen').classList.add('hidden');
+                            document.getElementById('main-os').classList.add('visible');
+                            init3DBackground();
+                            initHologramCanvas();
+                            addMsg('LUX', '🚀 LUX OS v10.0 Pro carregado. Pronto para sua startup!');
+                            falar('LUX Pro online.');
+                            addLog('Sistema iniciado'); }, 400); } }, 140); }
+
+        function init() { carregar();
+            boot();
+            initAppGrid();
+            setInterval(() => document.getElementById('top-clock').textContent = new Date().toLocaleTimeString(
+            'pt-BR'), 1000);
+            setInterval(atualizarMetricas, 15000);
+            attUI();
+            document.getElementById('chat-input').focus(); }
+        window.addEventListener('load', init);
+        window.addEventListener('resize', () => { const c = document.getElementById('bg-canvas'); if (c) { c.width =
+                innerWidth;
+            c.height = innerHeight; } });
+    </script>
+</body>
+</html>
